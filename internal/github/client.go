@@ -20,8 +20,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/google/go-github/v93/github"
-	"golang.org/x/oauth2"
+	"github.com/google/go-github/v94/github"
 )
 
 // PRCreator defines the interface for creating pull requests.
@@ -60,16 +59,12 @@ func WithFileReader(fr FileReader) ClientOption {
 
 // NewClient creates a new GitHub client with the provided token.
 // Optional ClientOption functions can be provided to customize the client behavior.
-func NewClient(ctx context.Context, token string, opts ...ClientOption) (*Client, error) {
+func NewClient(_ context.Context, token string, opts ...ClientOption) (*Client, error) {
 	if token == "" {
 		return nil, fmt.Errorf("token is required")
 	}
 
-	ts := oauth2.StaticTokenSource(
-		&oauth2.Token{AccessToken: token},
-	)
-	tc := oauth2.NewClient(ctx, ts)
-	ghClient, err := github.NewClient(github.WithHTTPClient(tc))
+	ghClient, err := github.NewClient(github.WithAuthToken(token))
 	if err != nil {
 		return nil, fmt.Errorf("creating github client: %w", err)
 	}
